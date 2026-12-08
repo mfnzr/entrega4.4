@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fluxo N:N · Eventos × Palestrantes · MVC + Ajax</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="wrap">
+ <div id="box">
+  <div id="stage">
+   <div id="hdr"><div class="ttl">Relacionamento N:N · Eventos × Palestrantes<span>MVC + Ajax</span></div><div id="acts"></div></div>
+   <div id="prog"><i></i></div>
+
+   <!-- browser -->
+   <div id="br" class="panel" style="left:12px;top:52px;width:290px;height:380px">
+     <div class="bar"><i></i><i></i><i></i><div class="url" id="url"></div></div>
+     <div id="page">
+       <div class="abs t1">Semana de TI</div>
+       <div class="abs t2">Evento #1 · eventos/palestrantes</div>
+       <div class="abs lb" style="top:92px">Palestrantes associados</div>
+       <div id="list"></div>
+       <div class="abs lb" style="top:218px">Associar palestrante</div>
+       <div class="sel" id="sel"></div>
+       <div class="btn" id="bAdd"></div>
+       <div id="alertBox"></div>
+       <div class="btn" id="bDel">Excluir evento</div>
+       <div id="loads"></div>
+     </div>
+     <div id="wait"></div>
+   </div>
+
+   <div id="rail"></div>
+   <div id="nodes"></div>
+
+   <!-- code -->
+   <div id="cp" class="panel" style="left:560px;top:52px;width:328px;height:250px">
+     <div class="ch"><span id="cfile"></span><span id="ctag"></span></div>
+     <div id="code"></div>
+   </div>
+
+   <!-- db -->
+   <div id="dbp" class="panel" style="left:560px;top:312px;width:328px;height:120px">
+     <div class="dh">MySQL · event_speaker<span>UNIQUE(event_id, speaker_id)</span></div>
+     <div id="rows"></div>
+     <div id="dnote"></div>
+   </div>
+
+   <!-- caption -->
+   <div id="cap" class="panel" style="left:12px;top:446px;width:876px;height:102px">
+     <div class="row"><span id="capAct"></span><span id="capN"></span><span id="capV"></span></div>
+     <div id="capT"></div>
+     <div id="capD"></div>
+   </div>
+
+   <div id="pk"></div>
+   <div id="rip"></div>
+   <svg id="cur" viewBox="0 0 18 22"><path d="M2 1 L2 17 L6 13.2 L9 20 L11.6 18.9 L8.7 12.3 L14 12.3 Z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>
+
+   <!-- overlays -->
+   <div class="ov" id="intro">
+     <h1>Relacionamento N:N — Eventos × Palestrantes</h1>
+     <p class="sb">Fluxo completo no framework MVC da disciplina (PHP · Router · Controller · ActiveRecord) com Ajax</p>
+     <div class="tbls">
+       <div class="tb"><h3>events</h3><div>id <em>PK</em></div><div>name</div><div>date</div><div>description</div></div>
+       <div class="lk"><b>1 : N</b>ON DELETE RESTRICT</div>
+       <div class="tb p"><h3>event_speaker</h3><div>id <em>PK</em></div><div>event_id <em>FK → events</em></div><div>speaker_id <em>FK → speakers</em></div><div style="color:#ffb454">UNIQUE (event_id, speaker_id)</div></div>
+       <div class="lk"><b>N : 1</b>tabela pivô</div>
+       <div class="tb"><h3>speakers</h3><div>id <em>PK</em></div><div>name</div><div>email</div><div>biography</div></div>
+     </div>
+     <div class="mod">Event::speakers()  ⇄  Speaker::events()<br>BelongsToMany( Model::class, 'event_speaker', fromFK, toFK )</div>
+     <div class="acts5"><span><b>1</b> Visualizar</span><span><b>2</b> Associar (Ajax)</span><span><b>3</b> Duplicada</span><span><b>4</b> Remover</span><span><b>5</b> Excluir evento</span></div>
+   </div>
+   <div class="ov" id="outro">
+     <h1>O que protege a relação N:N</h1>
+     <p class="sb">Navegador → Router → Middleware → Controller → Model → Banco → JSON → JavaScript</p>
+     <div class="sum">
+       <div style="--c:#ff6b6b"><b>Associação duplicada</b><span><code>Validations::uniqueness(['event_id','speaker_id'])</code> no Model, devolvendo 422 + JSON. Como última barreira, a <code>UNIQUE KEY</code> do banco.</span></div>
+       <div style="--c:#ffb454"><b>Exclusão de evento com palestrantes</b><span><code>Event::destroy()</code> consulta <code>speakers()->count()</code> antes de apagar. Como última barreira, <code>FOREIGN KEY … ON DELETE RESTRICT</code>.</span></div>
+       <div style="--c:#4aa8ff"><b>Ajax sem recarregar a página</b><span><code>fetch()</code> + <code>renderJson()</code> (201 / 200 / 422). O JavaScript só atualiza a lista e as opções — carregamentos de página: 1.</span></div>
+       <div style="--c:#b18cff"><b>Remover não apaga evento nem palestrante</b><span>Apenas a linha da tabela pivô <code>event_speaker</code> é removida por <code>EventSpeaker::destroy()</code>.</span></div>
+     </div>
+   </div>
+  </div>
+ </div>
+ <div id="ctrl">
+   <button id="bPlay">Pausar</button><button id="bPrev">‹ passo</button><button id="bNext">passo ›</button>
+   <input id="sld" type="range" min="0" max="1000" value="0"><span id="tm"></span>
+   <select id="spd"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option></select>
+ </div>
+</div>
+
+<script src="js/steps.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
