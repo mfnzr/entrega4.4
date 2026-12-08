@@ -4,6 +4,10 @@ Animação do fluxo completo da Atividade de Validação – Entrega 4.4, usando
 
 ![Fluxo completo](fluxo-eventos-palestrantes.gif)
 
+# Estrutura do banco, desenhado no excalidraw
+
+![Estrutura do banco, desenhado no excalidraw](excalidraw.png)
+
 ## Estrutura
 ```
 index.html            página da animação (controles de pausa, passo a passo, velocidade)
